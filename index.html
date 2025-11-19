@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moza Game 🎮🕹</title>
+
+<style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(to bottom, #f0f8ff, #d0e0ff);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  margin: 0;
+  padding-top: 20px;
+}
+
+/* ===== MAIN CARD ===== */
+.container {
+  width: 420px;
+  background: rgba(255,255,255,0.6);
+  padding: 25px;
+  border-radius: 25px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+  text-align: center;
+}
+
+h1 {
+  margin-bottom: 15px;
+  font-size: 28px;
+  font-weight: 900;
+}
+
+/* ===== PROFILE HEADER ===== */
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+  cursor: pointer;
+}
+
+.profile img {
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+}
+
+/* ===== LEVEL DISPLAY ===== */
+.level-display {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+/* ===== XP BAR ===== */
+.xp-bar {
+  width: 100%;
+  height: 45px;
+  background: #cfd8dc;
+  border-radius: 22px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
+  border: 2px solid #999;
+}
+
+.xp-fill {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-size: 13px;
+  font-weight: bold;
+  border-right: 2px solid white;
+  transition: width 0.5s ease;
+  flex-direction: column;
+}
+
+/* ===== XP COLORS BUTTONS ===== */
+.colors { 
+  display: grid; 
+  grid-template-columns: repeat(3,1fr);
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.colors button {
+  height: 65px;
+  border-radius: 12px;
+  font-weight: 900;
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  transition: 0.2s;
+}
+
+.colors button:hover {
+  transform: scale(1.08);
+}
+
+.color-green { background:#34c759; }
+.color-blue { background:#0a84ff; }
+.color-red { background:#ff375f; }
+.color-purple { background:#bf5af2; }
+.color-orange { background:#ff9f0a; }
+
+/* ===== STREAK / LAZY ===== */
+.buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.buttons button {
+  padding: 10px 15px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  color: white;
+  width: 48%;
+}
+
+.streak-btn { background: #000; }
+.lazy-btn { background: #444; }
+
+/* ===== DETAILS BOX ===== */
+.details-box {
+  max-height: 200px;
+  overflow-y: auto;
+  background: #eef2ff;
+  padding: 12px;
+  border-radius: 15px;
+  text-align: left;
+  border: 1px solid #ccd;
+}
+
+/* ===== MODAL FOR XP BAR CLICK ===== */
+
+#xpPage {
+  display:none;
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  background:white;
+  padding:20px;
+  overflow-y:auto;
+}
+</style>
+</head>
+<body>
+
+
+<!-- ================= LOGIN ================= -->
+<div id="loginContainer">
+  <h2>Login / Register</h2>
+  <input id="username" placeholder="Your Name"><br><br>
+  <input id="email" type="email" placeholder="Email"><br><br>
+  <input id="pin" type="password" placeholder="4-digit PIN"><br><br>
+  <input id="profileImage" type="file"><br><br>
+  <button onclick="registerUser()">Submit</button>
+</div>
+
+
+<!-- ================= MAIN GAME UI ================= -->
+<div class="container" id="mainContainer" style="display:none;">
+  <h1>Moza Game 🎮🕹</h1>
+  <p style="margin-top:-10px;color:#333;font-weight:600;">Made by Kiro FC 🦅🔥</p>
+
+  <!-- PROFILE -->
+  <div class="profile" onclick="showProfileDetails()">
+    <img id="profilePic">
+    <span id="profileName"></span>
+  </div>
+
+  <div class="level-display" id="levelDisplay"></div>
+
+  <!-- XP BAR -->
+  <div class="xp-bar" id="xpBar" onclick="openXPPage()"></div>
+
+  <!-- COLORS -->
+  <div class="colors">
+    <button class="color-green"  onclick="addXP('green',5,'God')">God<br>5 XP</button>
+    <button class="color-blue"   onclick="addXP('blue',3,'1/2 Lecon')">1/2 Lecon<br>3 XP</button>
+    <button class="color-red"    onclick="addXP('red',20,'Uinte')">Uinte<br>20 XP</button>
+    <button class="color-purple" onclick="addXP('purple',10,'Lecon')">Lecon<br>10 XP</button>
+    <button class="color-orange" onclick="addXP('orange',2,'Wake Up')">Wake Up<br>2 XP</button>
+  </div>
+
+  <!-- STREAK/LAZY -->
+  <div class="buttons">
+    <button class="streak-btn" onclick="openStreakMenu()">Streak +</button>
+    <button class="lazy-btn" onclick="openLazyMenu()">Lazy -</button>
+  </div>
+
+  <div class="details-box" id="detailsBox"></div>
+</div>
+
+
+
+<!-- ================= XP STATS PAGE ================= -->
+<div id="xpPage">
+  <h2>XP Stats</h2>
+  <p id="xpStats"></p>
+  <button onclick="closeXPPage()">Back</button>
+</div>
+
+
+
+<script>
+/* ===== GLOBAL DATA ===== */
+let user = JSON.parse(localStorage.getItem("user")) || null;
+let xp=0, level=1, streak=0;
+const baseXP = 100;
+const maxLevel = 20;
+
+/* ===== ON LOAD ===== */
+window.onload = () => {
+  if(user){ showLoginPin(); }
+};
+
+/* ===== Register ===== */
+function registerUser(){
+  let name = username.value;
+  let email = document.getElementById("email").value;
+  let pin = document.getElementById("pin").value;
+  let img = profileImage.files[0];
+
+  if(!name||!pin||!email||!img){ alert("Fill all fields"); return; }
+
+  let r = new FileReader();
+  r.onload = e=>{
+    user = {
+      name,
+      email,
+      pin,
+      image:e.target.result,
+      xp:0,
+      level:1,
+      details:[]
+    };
+    localStorage.setItem("user",JSON.stringify(user));
+    loadMain();
+  };
+  r.readAsDataURL(img);
+}
+
+/* ===== Login (PIN) ===== */
+function showLoginPin(){
+  loginContainer.innerHTML =
+    `<h2>Enter PIN</h2>
+     <input id="pinLogin" type="password">
+     <button onclick="checkPin()">Login</button>`;
+}
+
+function checkPin(){
+  if(pinLogin.value===user.pin){ loadMain(); }
+  else alert("Wrong PIN");
+}
+
+/* ===== LOAD MAIN GAME ===== */
+function loadMain(){
+  loginContainer.style.display="none";
+  mainContainer.style.display="block";
+
+  profilePic.src=user.image;
+  profileName.innerText=user.name;
+
+  xp=user.xp;
+  level=user.level;
+
+  updateLevelDisplay();
+  rebuildXPBar();
+  reloadDetails();
+}
+
+/* ===== XP ADD ===== */
+function addXP(color,value,name){
+  xp += value;
+
+  appendXPFill(color,value,name);
+  user.details.push(`+${value} XP (${name})`);
+  checkLevelUp();
+  saveUser();
+}
+
+/* ===== XP COLOR FILL ===== */
+function appendXPFill(color,value,name){
+  let div = document.createElement("div");
+  div.className="xp-fill";
+  div.style.background = document.querySelector(".color-"+color).style.background;
+
+  let widthPercent = (value/(baseXP*level))*100;
+  div.style.width = widthPercent+"%";
+
+  div.innerHTML = `${name}<br>${value} XP`;
+
+  document.getElementById("xpBar").appendChild(div);
+}
+
+/* ===== LEVEL UP ===== */
+function checkLevelUp(){
+  let needed = baseXP*level;
+
+  if(xp >= needed){
+    xp = 0;
+    level++;
+    rebuildXPBar();
+    updateLevelDisplay();
+    user.details.push(`LEVEL UP → Level ${level}`);
+  }
+}
+
+/* ===== REBUILD BAR ===== */
+function rebuildXPBar(){
+  xpBar.innerHTML="";
+}
+
+/* ===== LEVEL DISPLAY ===== */
+function updateLevelDisplay(){
+  levelDisplay.innerText = `Level ${level}`;
+}
+
+/* ===== SAVE USER ===== */
+function saveUser(){
+  user.xp=xp;
+  user.level=level;
+  localStorage.setItem("user",JSON.stringify(user));
+}
+
+/* ===== DETAILS ===== */
+function reloadDetails(){
+  detailsBox.innerHTML="";
+  user.details.forEach(d=>{
+    let p=document.createElement("p");
+    p.innerText=d;
+    detailsBox.appendChild(p);
+  });
+}
+
+function updateDetails(msg){
+  user.details.push(msg);
+  reloadDetails();
+  saveUser();
+}
+
+/* ===== PROFILE INFO ===== */
+function showProfileDetails(){
+  updateDetails(`Profile:
+Name: ${user.name}
+Email: ${user.email}
+Level: ${user.level}`);
+}
+
+/* ===== STREAK ===== */
+function openStreakMenu(){
+  let op=[15,20,25,30,50];
+  let v = parseInt(prompt("Choose: 15,20,25,30,50"));
+  if(op.includes(v)){
+    xp += v;
+    appendXPFill("blue",v,"Streak");
+    updateDetails(`Streak +${v} XP`);
+    checkLevelUp();
+    saveUser();
+  }
+}
+
+/* ===== LAZY ===== */
+function openLazyMenu(){
+  let c = prompt("1 = -Level\n2 = -25 XP");
+
+  if(c=="1"){
+    level--;
+    if(level<1) level=1;
+    xp=0;
+    rebuildXPBar();
+    updateLevelDisplay();
+    updateDetails("Lazy: -1 Level");
+    saveUser();
+  }
+
+  if(c=="2"){
+    xp-=25;
+    if(xp<0) xp=0;
+    rebuildXPBar();
+    updateDetails("Lazy: -25 XP");
+    saveUser();
+  }
+}
+
+/* ===== XP PAGE ===== */
+function openXPPage(){
+  xpPage.style.display="block";
+  xpStats.innerHTML =
+    `<b>Level:</b> ${level}<br>
+     <b>XP:</b> ${xp} / ${baseXP*level}<br><br>
+     <b>Last actions:</b><br>
+     ${user.details.slice(-10).join("<br>")}`;
+}
+
+function closeXPPage(){
+  xpPage.style.display="none";
+}
+</script>
+
+</body>
+</html>
